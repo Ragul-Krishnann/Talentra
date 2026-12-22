@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #101114;
+  --color-ink-2: #1a1c21;
+  --color-ink-3: #2a2d34;
+  --color-brand: #2b7fff;
+  --color-brand-600: #1a6cf0;
+  --color-brand-50: #e8f1ff;
+  --color-surface: #eef3f8;
+  --color-line: #e1e8f0;
+  --color-muted: #6c7788;
+  --color-text: #17181c;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(16 17 20 / 0.04), 0 6px 20px -8px rgb(36 56 90 / 0.12);
+  --shadow-pop: 0 18px 50px -12px rgb(16 17 20 / 0.35);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+::selection { background: #cfe2ff; }
+
+/* dual-handle salary slider (two stacked range inputs) */
+.dual-range { position: relative; height: 22px; }
+.dual-range .track { position: absolute; top: 10px; left: 0; right: 0; height: 2px; background: #c9d2de; border-radius: 2px; }
+.dual-range .fill { position: absolute; top: 10px; height: 2px; background: var(--color-ink); }
+.dual-range input[type=range] {
+  position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none;
+  -webkit-appearance: none; appearance: none;
+}
+.dual-range input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--color-ink); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-ink); cursor: pointer;
+}
+.dual-range input[type=range]::-moz-range-thumb {
+  pointer-events: auto; width: 12px; height: 12px; border-radius: 50%; background: var(--color-ink);
+  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-ink); cursor: pointer;
+}
+.dual-range input[type=range]::-moz-range-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes spin { to { transform: rotate(360deg) } }
