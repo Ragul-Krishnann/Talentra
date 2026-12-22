@@ -1,4 +1,4 @@
-# Talentra
+# Talentra_
 
 Talentra is a recruitment platform that connects **candidates**, **employers**, **recruiters** and
 **administrators**. Flask + PostgreSQL backend, React (Vite) + Tailwind frontend.
