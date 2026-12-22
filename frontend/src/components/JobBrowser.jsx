@@ -1,3 +1,4 @@
+import Discovery from './Discovery'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { MapPin, Search, SlidersHorizontal } from 'lucide-react'
@@ -144,9 +145,11 @@ export default function JobBrowser({ basePath, title = 'Open jobs' }) {
                 action={activeFilters || params.get('q') || params.get('location') ? <Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear search and filters</Button> : null} /></div>
             ) : (
               <>
+                <Discovery key={query} items={jobs.data.jobs} path={basePath} busy={jobs.loading}>
                 <div className={cn('grid grid-cols-1 gap-4 md:grid-cols-2', jobs.loading && 'opacity-60 transition-opacity')}>
                   {jobs.data.jobs.map((j) => <JobCard key={j.id} job={j} to={`${basePath}/${j.id}`} />)}
                 </div>
+                </Discovery>
                 <div className="mt-4 rounded-card bg-white shadow-card"><Pagination pagination={jobs.data.pagination} onPage={(p) => { update({ page: p }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></div>
               </>
             )}
