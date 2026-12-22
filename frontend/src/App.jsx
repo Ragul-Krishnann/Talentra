@@ -4,6 +4,7 @@ import ProtectedRoute from './layouts/ProtectedRoute'
 import DashboardLayout from './layouts/DashboardLayout'
 import PublicLayout from './layouts/PublicLayout'
 import Home from './pages/public/Home'
+import Spotlight from './pages/public/Spotlight'
 import { JobsPage, PublicJobDetail } from './pages/public/Jobs'
 import { Login, NotFound, Register } from './pages/public/Auth'
 
@@ -47,6 +48,7 @@ export default function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/spotlight" element={<Spotlight />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<PublicJobDetail />} />
         </Route>
