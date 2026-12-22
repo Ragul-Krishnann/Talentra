@@ -19,12 +19,12 @@ def _throttled(key):
     return len(_failures[key]) >= MAX_FAILS
 
 
-def register(data):
+def register(data, *, google_subject=None):
     """Public self-registration. Only candidate and employer accounts can be created here."""
     v = Validator(data)
     v.email()
     v.choice("role", {"candidate", "employer"}, required=True)
-    pw_error = validate_password(data.get("password"))
+    pw_error = None if google_subject else validate_password(data.get("password"))
     if pw_error:
         v.errors["password"] = pw_error
     profile = data.get("profile") or {}
@@ -51,8 +51,11 @@ def register(data):
             raise Conflict("An account with this email already exists.")
         cur.execute(
             "INSERT INTO app_user (email, password_hash, role) VALUES (%s,%s,%s) RETURNING id",
-            (clean["email"], generate_password_hash(data["password"]), clean["role"]))
+            (clean["email"], "!" if google_subject else generate_password_hash(data["password"]), clean["role"]))
         user_id = cur.fetchone()["id"]
+        if google_subject:
+            cur.execute("INSERT INTO google_identity (subject,user_id) VALUES (%s,%s)",
+                        (google_subject,user_id))
         if clean["role"] == "candidate":
             cur.execute(
                 "INSERT INTO candidate (user_id, first_name, last_name, phone, location) VALUES (%s,%s,%s,%s,%s)",

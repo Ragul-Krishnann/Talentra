@@ -64,6 +64,14 @@ def create_app():
     app.register_blueprint(interactions_bp)
     from routes.messaging import bp as messaging_bp
     app.register_blueprint(messaging_bp)
+    from routes.google_login import google_bp
+    app.register_blueprint(google_bp)
+
+    @app.cli.command("install-google")
+    def install_google():
+        from pathlib import Path
+        db.execute((Path(app.root_path) / "migrations/google.sql").read_text(encoding="utf-8"))
+        print("Google identity table ready.")
 
     @app.cli.command("install-spotlight")
     def install_spotlight():

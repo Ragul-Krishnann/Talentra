@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import GoogleSignIn from '../../components/GoogleSignIn'
 import { Eye, EyeOff } from 'lucide-react'
 import { Logo, Sparkle } from '../../components/Brand'
 import { Button, Input, cn } from '../../components/ui'
@@ -56,6 +57,7 @@ export function Login() {
   return (
     <AuthFrame title="Welcome back" subtitle="Sign in to continue to your Talentra dashboard."
       footer={<>New to Talentra? <Link to="/register" className="font-medium text-brand-600 hover:underline">Create an account</Link></>}>
+      <GoogleSignIn />
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
         <Input label="Email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
@@ -108,6 +110,7 @@ export function Register() {
             className={cn('rounded-full py-2 text-sm font-medium transition-colors', role === v ? 'bg-ink text-white' : 'text-muted')}>{l}</button>
         ))}
       </div>
+      <GoogleSignIn role={role} />
       <form onSubmit={submit} className="space-y-4" noValidate>
         {role === 'candidate' ? (
           <div className="grid gap-4 sm:grid-cols-2">
