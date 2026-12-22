@@ -58,6 +58,18 @@ def create_app():
     def unauthorized():
         return jsonify(success=False, message="Please sign in to continue."), 401
 
+    from routes.spotlight import bp as spotlight_bp
+    app.register_blueprint(spotlight_bp)
+
+    @app.cli.command("install-spotlight")
+    def install_spotlight():
+        """Install only the additional Spotlight tables in the configured database."""
+        from pathlib import Path
+        script = Path(app.root_path) / "migrations" / "spotlight.sql"
+        with db.transaction() as cursor:
+            cursor.execute(script.read_text(encoding="utf-8"))
+        print("Spotlight tables ready.")
+
     # Blueprints
     from routes.admin import admin_bp
     from routes.auth import auth_bp
@@ -71,6 +83,11 @@ def create_app():
 
     @app.before_request
     def require_json_for_writes():
+        if request.endpoint == "spotlight.publish":
+            if request.headers.get("X-Talentra-Upload") != "1":
+                return jsonify(message="Missing upload header."), 403
+            request.max_content_length = 51 * 1024 * 1024
+            return
         # Cheap CSRF defence on top of SameSite cookies: browsers cannot send cross-site
         # application/json requests without a CORS preflight, which we restrict by origin.
         if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.content_length:
