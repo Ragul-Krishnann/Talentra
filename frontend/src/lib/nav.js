@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Search, FileText, UserRound, Building2, BriefcaseBusiness, Users, ClipboardList,
-  ShieldCheck, ScrollText, UserCog, Handshake, Briefcase,
+  ShieldCheck, ScrollText, UserCog, Handshake, Briefcase, Clapperboard, GalleryHorizontalEnd, MessageCircle,
 } from 'lucide-react'
 
 export const ROLE_HOME = {
@@ -38,6 +38,13 @@ export const NAV = {
     { to: '/admin/recruiters', label: 'Recruiters', icon: ClipboardList },
     { to: '/admin/logs', label: 'Audit & error logs', icon: ScrollText },
   ],
+}
+for (const [role, links] of Object.entries(NAV)) {
+  const label = { candidate: 'Job cards', recruiter: 'Candidate cards', employer: 'Applicant cards' }[role]
+  links.splice(1, 0,
+    { to: ROLE_HOME[role] + '/spotlight', label: 'Spotlight', icon: Clapperboard },
+    { to: ROLE_HOME[role] + '/messages', label: 'Messages', icon: MessageCircle },
+    ...(label ? [{ to: ROLE_HOME[role] + '/cards', label, icon: GalleryHorizontalEnd }] : []))
 }
 NAV.super_admin = NAV.admin
 export { ShieldCheck }

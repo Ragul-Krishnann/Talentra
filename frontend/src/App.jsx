@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import ProtectedRoute from './layouts/ProtectedRoute'
 import DashboardLayout from './layouts/DashboardLayout'
 import PublicLayout from './layouts/PublicLayout'
+import Messages from './pages/Messages'
 import Home from './pages/public/Home'
 import Spotlight from './pages/public/Spotlight'
 import { JobsPage, PublicJobDetail } from './pages/public/Jobs'
@@ -58,6 +59,9 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['candidate']} />}>
           <Route path="/candidate" element={<DashboardLayout />}>
             <Route index element={<CandidateOverview />} />
+            <Route path="spotlight" element={<Spotlight embedded />} />
+            <Route path="messages/:peer?" element={<Messages />} />
+            <Route path="cards" element={<CandidateJobs />} />
             <Route path="jobs" element={<CandidateJobs />} />
             <Route path="jobs/:id" element={<CandidateJobDetail />} />
             <Route path="applications" element={<CandidateApplications />} />
@@ -68,6 +72,9 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['employer']} />}>
           <Route path="/employer" element={<DashboardLayout />}>
             <Route index element={<EmployerOverview />} />
+            <Route path="spotlight" element={<Spotlight embedded />} />
+            <Route path="messages/:peer?" element={<Messages />} />
+            <Route path="cards" element={<EmployerApplicants />} />
             <Route path="jobs" element={<EmployerJobs />} />
             <Route path="jobs/new" element={<EmployerJobForm />} />
             <Route path="jobs/:id/edit" element={<EmployerJobForm />} />
@@ -79,6 +86,9 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['recruiter']} />}>
           <Route path="/recruiter" element={<DashboardLayout />}>
             <Route index element={<RecruiterOverview />} />
+            <Route path="spotlight" element={<Spotlight embedded />} />
+            <Route path="messages/:peer?" element={<Messages />} />
+            <Route path="cards" element={<RecruiterCandidates />} />
             <Route path="candidates" element={<RecruiterCandidates />} />
             <Route path="candidates/:id" element={<RecruiterCandidateDetail />} />
             <Route path="jobs" element={<RecruiterJobs />} />
@@ -91,6 +101,8 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['admin', 'super_admin']} />}>
           <Route path="/admin" element={<DashboardLayout />}>
             <Route index element={<AdminOverview />} />
+            <Route path="spotlight" element={<Spotlight embedded />} />
+            <Route path="messages/:peer?" element={<Messages />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="employers" element={<AdminEmployers />} />
             <Route path="jobs" element={<AdminJobs />} />

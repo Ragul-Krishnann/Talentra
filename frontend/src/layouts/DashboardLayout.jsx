@@ -21,7 +21,7 @@ function SidebarContent({ onNavigate }) {
   return (
     <div className="flex h-full flex-col rounded-3xl bg-ink p-4 text-white">
       <Link to="/" className="px-3 pb-6 pt-3" onClick={onNavigate} aria-label="Talentra home"><Logo /></Link>
-      <nav className="flex-1 space-y-1" aria-label="Dashboard">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label="Dashboard">
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} onClick={onNavigate}
             className={({ isActive }) => cn('flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors',

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Users } from 'lucide-react'
+import Discovery from '../../components/Discovery'
 import CandidateView from '../../components/CandidateView'
 import { Async, Button, Card, EmptyState, Loading, Modal, PageHeader, Pagination, SearchInput, Select, StatusBadge, Table, Td, Th } from '../../components/ui'
 import { get, patch } from '../../lib/api'
@@ -44,6 +45,15 @@ export default function EmployerApplicants() {
         <Async state={state}>
           {(d) => d.applications.length === 0 ? <EmptyState icon={Users} title="No applicants found" message="Try changing the filters, or publish a job to start receiving applications." /> : (
             <>
+              <Discovery key={JSON.stringify([jobId,status,dq,page])} items={d.applications} path="/employer/applicants"
+                busy={state.loading} onDetails={setOpenId} renderCard={r => (
+                  <button onClick={() => setOpenId(r.id)} className="rounded-2xl border border-line bg-white p-5 text-left">
+                    <StatusBadge status={r.status} />
+                    <p className="mt-4 text-xl font-semibold">{fullName(r)}</p>
+                    <p className="mt-1 font-medium">{r.job_title}</p>
+                    <p className="mt-3 text-sm text-muted">{r.location && r.location+' · '}Applied {formatDate(r.applied_at)}</p>
+                  </button>
+                )}>
               <Table>
                 <thead><tr><Th>Candidate</Th><Th>Job</Th><Th>Applied</Th><Th>Status</Th><Th className="text-right">Actions</Th></tr></thead>
                 <tbody>{d.applications.map((r) => (
@@ -54,6 +64,7 @@ export default function EmployerApplicants() {
                     <Td className="text-right"><Button size="sm" variant="outline" onClick={() => setOpenId(r.id)}>Review</Button></Td>
                   </tr>))}</tbody>
               </Table>
+              </Discovery>
               <Pagination pagination={d.pagination} onPage={setPage} />
             </>)}
         </Async>

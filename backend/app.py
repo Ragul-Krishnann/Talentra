@@ -60,6 +60,10 @@ def create_app():
 
     from routes.spotlight import bp as spotlight_bp
     app.register_blueprint(spotlight_bp)
+    from routes.interactions import bp as interactions_bp
+    app.register_blueprint(interactions_bp)
+    from routes.messaging import bp as messaging_bp
+    app.register_blueprint(messaging_bp)
 
     @app.cli.command("install-spotlight")
     def install_spotlight():
