@@ -1,13 +1,35 @@
+
 import {
-  LayoutDashboard, Search, FileText, UserRound, Building2, BriefcaseBusiness, Users, ClipboardList,
-  ShieldCheck, ScrollText, UserCog, Handshake, Briefcase,
+  LayoutDashboard,
+  Search,
+  FileText,
+  UserRound,
+  Building2,
+  BriefcaseBusiness,
+  Users,
+  ClipboardList,
+  ShieldCheck,
+  ScrollText,
+  UserCog,
+  Handshake,
+  Briefcase,
+  Database,
 } from 'lucide-react'
 
 export const ROLE_HOME = {
-  candidate: '/candidate', employer: '/employer', recruiter: '/recruiter', admin: '/admin', super_admin: '/admin',
+  candidate: '/candidate',
+  employer: '/employer',
+  recruiter: '/recruiter',
+  admin: '/admin',
+  super_admin: '/admin',
 }
+
 export const ROLE_LABEL = {
-  candidate: 'Candidate', employer: 'Employer', recruiter: 'Recruiter', admin: 'Administrator', super_admin: 'Super administrator',
+  candidate: 'Candidate',
+  employer: 'Employer',
+  recruiter: 'Recruiter',
+  admin: 'Administrator',
+  super_admin: 'Super administrator',
 }
 
 export const NAV = {
@@ -17,12 +39,14 @@ export const NAV = {
     { to: '/candidate/applications', label: 'My applications', icon: FileText },
     { to: '/candidate/profile', label: 'My profile', icon: UserRound },
   ],
+
   employer: [
     { to: '/employer', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/employer/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/employer/applicants', label: 'Applicants', icon: Users },
     { to: '/employer/company', label: 'Company profile', icon: Building2 },
   ],
+
   recruiter: [
     { to: '/recruiter', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/recruiter/candidates', label: 'Candidates', icon: Users },
@@ -30,6 +54,7 @@ export const NAV = {
     { to: '/recruiter/sourcing', label: 'Sourcing', icon: Handshake },
     { to: '/recruiter/open-jobs', label: 'Open jobs', icon: Search },
   ],
+
   admin: [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/admin/users', label: 'Users', icon: UserCog },
@@ -37,7 +62,12 @@ export const NAV = {
     { to: '/admin/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/admin/recruiters', label: 'Recruiters', icon: ClipboardList },
     { to: '/admin/logs', label: 'Audit & error logs', icon: ScrollText },
+
+    // Database Explorer
+    { to: '/admin/database', label: 'Database Explorer', icon: Database },
   ],
 }
+
 NAV.super_admin = NAV.admin
+
 export { ShieldCheck }
