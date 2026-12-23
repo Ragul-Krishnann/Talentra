@@ -8,6 +8,9 @@ export default function Subscription({ data, open }) {
   const [cycle, set] = useState(s.cycle)
   const current = plans.find((p) => p.id === s.plan)
   const active = s.status === 'Active'
+  const remaining = Math.ceil(
+    (Date.parse(s.until) - Date.parse(data.asOf)) / 86400000,
+  )
   const choose = (p, period, label) =>
     open({
       title: label + ' · ' + p.name,
@@ -15,7 +18,13 @@ export default function Subscription({ data, open }) {
       id: p.id,
       cycle: period,
       amount: p.prices[period],
-      detail: period + ' billing · ' + p.name,
+      detail:
+        period +
+        ' billing · ' +
+        p.name +
+        (p.limits['Team seats'] < s.usage['Team seats']
+          ? ' · Switching to this plan will release all non-owner seats in the demo.'
+          : ''),
     })
   return (
     <>
@@ -29,7 +38,7 @@ export default function Subscription({ data, open }) {
               <p className="text-xs font-medium uppercase tracking-wider text-muted">
                 Current plan
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-semibold">{current.name}</h2>
                 <Status value={s.status} />
               </div>
@@ -40,6 +49,13 @@ export default function Subscription({ data, open }) {
             {money(current.prices[s.cycle])} · {s.cycle} ·{' '}
             {s.status === 'Expired' ? 'Expired' : 'Term ends'} {date(s.until)}
           </p>
+          {remaining >= 0 && remaining <= 7 && (
+            <p className="mb-3 text-xs font-medium text-amber-800">
+              Term expires{' '}
+              {remaining === 0 ? 'today' : 'in ' + remaining + ' days'}. Review
+              your renewal.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               variant="dark"

@@ -123,7 +123,14 @@ function Content({ Page, scope, service }) {
     const fields = Object.fromEntries(new FormData(e.currentTarget))
     wait(true)
     try {
-      const result = await service.execute(scope, { ...action, ...fields })
+      const { type, id, cycle, amount } = action
+      const result = await service.execute(scope, {
+        type,
+        id,
+        cycle,
+        amount,
+        ...fields,
+      })
       set(result.data)
       notify(result.message)
       open(null)
