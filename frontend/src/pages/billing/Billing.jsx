@@ -12,13 +12,15 @@ import { Dialog } from './Shared'
 import Subscription from './Subscription'
 import './billing.css'
 import Wallet from './Wallet'
+import Payments from './Payments'
 const pages = {
+  payments: ['Payments', Payments],
   wallet: ['Wallet', Wallet],
   subscription: ['Subscription', Subscription],
 }
 const sections = {
-  employer: ['subscription'],
-  candidate: ['wallet'],
+  employer: ['subscription', 'payments'],
+  candidate: ['wallet', 'payments'],
   recruiter: [],
   admin: [],
 }
