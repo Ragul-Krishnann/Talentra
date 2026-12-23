@@ -88,6 +88,11 @@ def create_app():
     # BLUEPRINTS
     # --------------------------------------------------
 
+    from routes.spotlight import bp as spotlight_bp
+    from routes.interactions import bp as interactions_bp
+    from routes.messaging import bp as messaging_bp
+    from routes.google_login import google_bp
+
     from routes.admin import admin_bp
     from routes.database_explorer import database_explorer_bp
     from routes.auth import auth_bp
@@ -105,9 +110,45 @@ def create_app():
         recruiter_bp,
         admin_bp,
         database_explorer_bp,
-        notifications_bp
+        notifications_bp,
+        spotlight_bp,
+        interactions_bp,
+        messaging_bp,
+        google_bp
     ):
         app.register_blueprint(bp)
+
+    # --------------------------------------------------
+    # GOOGLE AUTH MIGRATION
+    # --------------------------------------------------
+
+    @app.cli.command("install-google")
+    def install_google():
+        from pathlib import Path
+
+        db.execute(
+            (Path(app.root_path) / "migrations/google.sql")
+            .read_text(encoding="utf-8")
+        )
+
+        print("Google identity table ready.")
+
+    # --------------------------------------------------
+    # SPOTLIGHT MIGRATION
+    # --------------------------------------------------
+
+    @app.cli.command("install-spotlight")
+    def install_spotlight():
+        """Install only the additional Spotlight tables."""
+
+        from pathlib import Path
+
+        script = Path(app.root_path) / "migrations" / "spotlight.sql"
+
+        with db.transaction() as cursor:
+            cursor.execute(script.read_text(encoding="utf-8"))
+
+        print("Spotlight tables ready.")
 
     # --------------------------------------------------
     # REQUEST VALIDATION
@@ -115,6 +156,18 @@ def create_app():
 
     @app.before_request
     def require_json_for_writes():
+
+        if request.endpoint == "spotlight.publish":
+            if request.headers.get("X-Talentra-Upload") != "1":
+                return jsonify(message="Missing upload header."), 403
+
+            request.max_content_length = 51 * 1024 * 1024
+            return
+
+        # Cheap CSRF defence on top of SameSite cookies:
+        # browsers cannot send cross-site application/json requests
+        # without a CORS preflight, which we restrict by origin.
+
         if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.content_length:
             if not request.is_json:
                 return jsonify(

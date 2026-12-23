@@ -8,6 +8,7 @@ import { ROLE_HOME } from '../lib/nav'
 
 const LINKS = [
   { to: '/jobs', label: 'Find jobs' },
+  { to: '/spotlight', label: 'Spotlight' },
   { to: '/#employers', label: 'For employers' },
   { to: '/#recruiters', label: 'For recruiters' },
   { to: '/#about', label: 'About us' },
@@ -17,7 +18,7 @@ export function NavBar() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const { pathname, hash } = useLocation()
-  const active = (to) => (to === '/jobs' ? pathname.startsWith('/jobs') : to.includes('#') && pathname === '/' && hash === to.slice(1))
+  const active = (to) => to.includes('#') ? pathname === '/' && hash === to.slice(1) : pathname.startsWith(to)
   return (
     <header className="relative z-20">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">

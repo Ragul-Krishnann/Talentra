@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import GoogleSignIn from '../../components/GoogleSignIn'
 import { Eye, EyeOff } from 'lucide-react'
 import { Logo, Sparkle } from '../../components/Brand'
 import { Button, Input, cn } from '../../components/ui'
@@ -53,20 +54,80 @@ export function Login() {
       navigate(dest, { replace: true })
     } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
-  return (
-    <AuthFrame title="Welcome back" subtitle="Sign in to continue to your Talentra dashboard."
-      footer={<>New to Talentra? <Link to="/register" className="font-medium text-brand-600 hover:underline">Create an account</Link></>}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
-        {error && <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
-        <Input label="Email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
-        <div className="relative">
-          <Input label="Password" type={show ? 'text' : 'password'} autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="pr-11" />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-3 top-[38px] text-slate-400 hover:text-text">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+return (
+  <AuthFrame
+    title="Welcome back"
+    subtitle="Sign in to continue to your Talentra dashboard."
+    footer={
+      <>
+        New to Talentra?{" "}
+        <Link
+          to="/register"
+          className="font-medium text-brand-600 hover:underline"
+        >
+          Create an account
+        </Link>
+      </>
+    }
+  >
+    <form onSubmit={submit} className="space-y-4" noValidate>
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {error}
         </div>
-        <Button type="submit" size="lg" className="w-full" loading={busy} disabled={!form.email || !form.password}>Sign in</Button>
-      </form>
-    </AuthFrame>
-  )
+      )}
+
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        required
+        value={form.email}
+        onChange={(e) => setForm({ ...form, email: e.target.value })}
+        placeholder="you@company.com"
+      />
+
+      <div className="relative">
+        <Input
+          label="Password"
+          type={show ? "text" : "password"}
+          autoComplete="current-password"
+          required
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          className="pr-11"
+        />
+
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          aria-label={show ? "Hide password" : "Show password"}
+          className="absolute right-3 top-[38px] text-slate-400 hover:text-text"
+        >
+          {show ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={busy}
+        disabled={!form.email || !form.password}
+      >
+        Sign in
+      </Button>
+    </form>
+
+    {/* Google button below Sign in */}
+    <div className="mt-4">
+      <GoogleSignIn />
+    </div>
+  </AuthFrame>
+)
 }
 
 export function Register() {
@@ -109,25 +170,34 @@ export function Register() {
         ))}
       </div>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {role === 'candidate' ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="First name" required value={f.first_name} onChange={set('first_name')} error={err('first_name')} autoComplete="given-name" />
-            <Input label="Last name" value={f.last_name} onChange={set('last_name')} error={err('last_name')} autoComplete="family-name" />
-            <Input label="Phone" type="tel" value={f.phone} onChange={set('phone')} error={err('phone')} autoComplete="tel" />
-            <Input label="City" value={f.location} onChange={set('location')} error={err('location')} autoComplete="address-level2" />
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Company name" required containerClass="sm:col-span-2" value={f.company_name} onChange={set('company_name')} error={err('company_name')} autoComplete="organization" />
-            <Input label="Industry" value={f.industry} onChange={set('industry')} error={err('industry')} />
-            <Input label="City" value={f.location} onChange={set('location')} error={err('location')} />
-            <Input label="Website" containerClass="sm:col-span-2" placeholder="https://" value={f.website} onChange={set('website')} error={err('website')} />
-          </div>
-        )}
-        <Input label="Work email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} error={errors.email} />
-        <Input label="Password" type="password" required autoComplete="new-password" value={f.password} onChange={set('password')} error={errors.password} hint="At least 8 characters, with a letter and a number." />
-        <Button type="submit" size="lg" className="w-full" loading={busy}>Create account</Button>
-      </form>
+  {role === 'candidate' ? (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input label="First name" required value={f.first_name} onChange={set('first_name')} error={err('first_name')} autoComplete="given-name" />
+      <Input label="Last name" value={f.last_name} onChange={set('last_name')} error={err('last_name')} autoComplete="family-name" />
+      <Input label="Phone" type="tel" value={f.phone} onChange={set('phone')} error={err('phone')} autoComplete="tel" />
+      <Input label="City" value={f.location} onChange={set('location')} error={err('location')} autoComplete="address-level2" />
+    </div>
+  ) : (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input label="Company name" required containerClass="sm:col-span-2" value={f.company_name} onChange={set('company_name')} error={err('company_name')} autoComplete="organization" />
+      <Input label="Industry" value={f.industry} onChange={set('industry')} error={err('industry')} />
+      <Input label="City" value={f.location} onChange={set('location')} error={err('location')} />
+      <Input label="Website" containerClass="sm:col-span-2" placeholder="https://" value={f.website} onChange={set('website')} error={err('website')} />
+    </div>
+  )}
+
+  <Input label="Work email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} error={errors.email} />
+
+  <Input label="Password" type="password" required autoComplete="new-password" value={f.password} onChange={set('password')} error={errors.password} hint="At least 8 characters, with a letter and a number." />
+
+  <Button type="submit" size="lg" className="w-full" loading={busy}>
+    Create account
+  </Button>
+</form>
+
+<div className="mt-4">
+  <GoogleSignIn role={role} />
+</div>
     </AuthFrame>
   )
 }

@@ -13,6 +13,9 @@ import {
   UserCog,
   Handshake,
   Briefcase,
+  Clapperboard,
+  GalleryHorizontalEnd,
+  MessageCircle,
   Database,
 } from 'lucide-react'
 
@@ -66,6 +69,37 @@ export const NAV = {
     // Database Explorer
     { to: '/admin/database', label: 'Database Explorer', icon: Database },
   ],
+}
+
+// Add Spotlight, Messages and role-specific cards to each dashboard.
+for (const [role, links] of Object.entries(NAV)) {
+  const label = {
+    candidate: 'Job cards',
+    recruiter: 'Candidate cards',
+    employer: 'Applicant cards',
+  }[role]
+
+  links.splice(
+    1,
+    0,
+    {
+      to: ROLE_HOME[role] + '/spotlight',
+      label: 'Spotlight',
+      icon: Clapperboard,
+    },
+    {
+      to: ROLE_HOME[role] + '/messages',
+      label: 'Messages',
+      icon: MessageCircle,
+    },
+    ...(label
+      ? [{
+          to: ROLE_HOME[role] + '/cards',
+          label,
+          icon: GalleryHorizontalEnd,
+        }]
+      : [])
+  )
 }
 
 NAV.super_admin = NAV.admin

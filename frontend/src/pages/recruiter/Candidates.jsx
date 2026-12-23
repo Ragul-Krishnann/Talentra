@@ -1,3 +1,4 @@
+import Discovery from '../../components/Discovery'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MapPin, Search, Users } from 'lucide-react'
@@ -37,6 +38,7 @@ export default function RecruiterCandidates() {
         {(d) => d.candidates.length === 0 ? <Card><EmptyState icon={Users} title="No candidates match" message="Remove a skill or broaden the location to see more people." /></Card> : (
           <>
             <p className="mb-3 text-sm text-muted">{d.pagination.total.toLocaleString()} candidate{d.pagination.total === 1 ? '' : 's'}</p>
+            <Discovery key={JSON.stringify([dq,dl,skills,page])} items={d.candidates} path="/recruiter/candidates" busy={state.loading}>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {d.candidates.map((c) => (
                 <Link key={c.id} to={`/recruiter/candidates/${c.id}`} className="min-w-0 rounded-card bg-white p-5 shadow-card transition-shadow hover:shadow-[0_10px_30px_-10px_rgb(36_56_90/0.25)]">
@@ -46,6 +48,7 @@ export default function RecruiterCandidates() {
                   <div className="mt-3 flex flex-wrap gap-1.5">{c.skills.slice(0, 4).map((s) => <Badge key={s.name} tone="blue">{s.name}</Badge>)}{c.skills.length > 4 && <Badge>+{c.skills.length - 4}</Badge>}</div>
                 </Link>))}
             </div>
+            </Discovery>
             <Card className="mt-4"><Pagination pagination={d.pagination} onPage={setPage} /></Card>
           </>)}
       </Async>
