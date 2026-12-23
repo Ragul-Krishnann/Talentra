@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import {
   Navigate,
   Route,
@@ -49,6 +49,8 @@ import AdminRecruiters from './pages/admin/Recruiters'
 import AdminLogs from './pages/admin/Logs'
 import DatabaseExplorer from './pages/admin/DatabaseExplorer'
 
+const Billing = lazy(() => import('./pages/billing/Billing'))
+
 function ScrollToHash() {
   const { pathname, hash } = useLocation()
 
@@ -87,6 +89,7 @@ export default function App() {
         {/* Candidate dashboard */}
         <Route element={<ProtectedRoute roles={['candidate']} />}>
           <Route path="/candidate" element={<DashboardLayout />}>
+            <Route path="billing/:section?" element={<Suspense fallback="Loading…"><Billing scope="candidate" /></Suspense>} />
             <Route index element={<CandidateOverview />} />
             <Route path="spotlight" element={<Spotlight embedded />} />
             <Route path="messages/:peer?" element={<Messages />} />
@@ -101,6 +104,7 @@ export default function App() {
         {/* Employer dashboard */}
         <Route element={<ProtectedRoute roles={['employer']} />}>
           <Route path="/employer" element={<DashboardLayout />}>
+            <Route path="billing/:section?" element={<Suspense fallback="Loading…"><Billing scope="employer" /></Suspense>} />
             <Route index element={<EmployerOverview />} />
             <Route path="spotlight" element={<Spotlight embedded />} />
             <Route path="messages/:peer?" element={<Messages />} />
@@ -116,6 +120,7 @@ export default function App() {
         {/* Recruiter dashboard */}
         <Route element={<ProtectedRoute roles={['recruiter']} />}>
           <Route path="/recruiter" element={<DashboardLayout />}>
+            <Route path="billing/:section?" element={<Suspense fallback="Loading…"><Billing scope="recruiter" /></Suspense>} />
             <Route index element={<RecruiterOverview />} />
             <Route path="spotlight" element={<Spotlight embedded />} />
             <Route path="messages/:peer?" element={<Messages />} />
@@ -142,6 +147,7 @@ export default function App() {
           }
         >
           <Route path="/admin" element={<DashboardLayout />}>
+            <Route path="billing/:section?" element={<Suspense fallback="Loading…"><Billing scope="admin" /></Suspense>} />
             <Route index element={<AdminOverview />} />
             <Route path="spotlight" element={<Spotlight embedded />} />
             <Route path="messages/:peer?" element={<Messages />} />

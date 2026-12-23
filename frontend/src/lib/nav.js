@@ -17,6 +17,7 @@ import {
   GalleryHorizontalEnd,
   MessageCircle,
   Database,
+  CreditCard,
 } from 'lucide-react'
 
 export const ROLE_HOME = {
@@ -38,6 +39,7 @@ export const ROLE_LABEL = {
 export const NAV = {
   candidate: [
     { to: '/candidate', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/candidate/billing', label: 'Wallet & devices', icon: CreditCard },
     { to: '/candidate/jobs', label: 'Find jobs', icon: Search },
     { to: '/candidate/applications', label: 'My applications', icon: FileText },
     { to: '/candidate/profile', label: 'My profile', icon: UserRound },
@@ -45,6 +47,7 @@ export const NAV = {
 
   employer: [
     { to: '/employer', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/employer/billing', label: 'Billing & access', icon: CreditCard },
     { to: '/employer/jobs', label: 'Jobs', icon: BriefcaseBusiness },
     { to: '/employer/applicants', label: 'Applicants', icon: Users },
     { to: '/employer/company', label: 'Company profile', icon: Building2 },
@@ -52,6 +55,7 @@ export const NAV = {
 
   recruiter: [
     { to: '/recruiter', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/recruiter/billing', label: 'Downloads & devices', icon: CreditCard },
     { to: '/recruiter/candidates', label: 'Candidates', icon: Users },
     { to: '/recruiter/jobs', label: 'Assigned jobs', icon: Briefcase },
     { to: '/recruiter/sourcing', label: 'Sourcing', icon: Handshake },
@@ -60,6 +64,7 @@ export const NAV = {
 
   admin: [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/admin/billing', label: 'Billing & access', icon: CreditCard },
     { to: '/admin/users', label: 'Users', icon: UserCog },
     { to: '/admin/employers', label: 'Employers', icon: Building2 },
     { to: '/admin/jobs', label: 'Jobs', icon: BriefcaseBusiness },
