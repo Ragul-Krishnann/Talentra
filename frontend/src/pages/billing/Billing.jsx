@@ -13,13 +13,15 @@ import Subscription from './Subscription'
 import './billing.css'
 import Wallet from './Wallet'
 import Payments from './Payments'
+import Licences from './Licences'
 const pages = {
+  licences: ['Licences', Licences],
   payments: ['Payments', Payments],
   wallet: ['Wallet', Wallet],
   subscription: ['Subscription', Subscription],
 }
 const sections = {
-  employer: ['subscription', 'payments'],
+  employer: ['subscription', 'payments', 'licences'],
   candidate: ['wallet', 'payments'],
   recruiter: [],
   admin: [],
