@@ -3,6 +3,7 @@ import { Records, Status, Meter, Facts } from './Shared'
 import { date } from './service'
 export default function Licences({ data, open }) {
   const { licence: l, members } = data
+  if (!l) return <Card className="p-5">Choose a subscription to activate your licence.</Card>
   const used = members.filter((r) => r.seat).length
   const full = used >= l.max
   return (
@@ -39,17 +40,17 @@ export default function Licences({ data, open }) {
           <Button
             onClick={() =>
               open({
-                title: 'Invite member',
+                title: 'Add organisation recruiter',
                 type: 'invite',
                 body: (
                   <label>
-                    Work email <input required type="email" name="email" />
+                    Existing recruiter email <input required type="email" name="email" />
                   </label>
                 ),
               })
             }
           >
-            Invite member
+            Add organisation recruiter
           </Button>
         }
         columns={{

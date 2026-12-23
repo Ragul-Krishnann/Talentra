@@ -1,10 +1,25 @@
-// Replace with an authenticated adapter after the Flask contract is agreed.
+import api from '../../lib/api'
+
 export const billingService = {
-  async read() {
-    return null
+  async read(scope) {
+    const { data } = await api.get('/billing/' + scope)
+    return data.data
   },
-  async execute() {
-    throw new Error('Billing is not connected.')
+  async execute(scope, command, key) {
+    const { data } = await api.post('/billing/' + scope + '/actions', command, {
+      headers: { 'Idempotency-Key': key },
+    })
+    if (data.profile) {
+      const p = data.profile
+      const text = [p.name, p.role, p.location, p.experience, p.skills.join(', ')].join('\n')
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'talentra-profile-' + p.id + '.txt'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+    }
+    return data
   },
 }
 export const money = (value) =>

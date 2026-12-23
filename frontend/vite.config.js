@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -10,7 +11,7 @@ export default defineConfig({
     host: 'localhost',
     port: 5173,
     proxy: {
-      '/api': { target: 'http://127.0.0.1:5000', changeOrigin: false },
+      '/api': { target: process.env.TALENTRA_API_TARGET || 'http://127.0.0.1:5000', changeOrigin: false },
     },
   },
   build: { chunkSizeWarningLimit: 900 },

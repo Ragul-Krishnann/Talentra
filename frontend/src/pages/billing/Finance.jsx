@@ -76,7 +76,7 @@ export default function Finance({ data, open }) {
       payments,
       {
         Reference: (r) => r.id,
-        Account: (r) => r.account,
+        Account: (r) => r.simulated ? r.account + ' · Simulated' : r.account,
         Date: (r) => date(r.at),
         Amount: (r) => money(r.amount),
         Status: status,
@@ -90,7 +90,7 @@ export default function Finance({ data, open }) {
         Reason: (r) => r.reason,
         Status: status,
         Review: (r) =>
-          r.status === 'Pending' ? (
+          r.status === 'Pending' && r.simulated !== false ? (
             <div className="flex gap-2">
               {['Approve', 'Reject'].map((a) => (
                 <Button
@@ -121,7 +121,7 @@ export default function Finance({ data, open }) {
       {
         Organisation: (r) => r.name,
         Plan: (r) => r.plan,
-        Expiry: (r) => date(r.until),
+        Expiry: (r) => r.until ? date(r.until) : 'Open-ended',
         Status: status,
       },
     ],
@@ -130,7 +130,7 @@ export default function Finance({ data, open }) {
       {
         Organisation: (r) => r.name,
         Seats: (r) => r.used + ' / ' + r.max,
-        Expiry: (r) => date(r.until),
+        Expiry: (r) => r.until ? date(r.until) : 'Open-ended',
         Status: status,
       },
     ],
@@ -164,7 +164,7 @@ export default function Finance({ data, open }) {
     <>
       <div className="grid gap-4 md:grid-cols-3">
         <StatCard
-          label={'Revenue · ' + period + ' months'}
+          label={'Revenue incl. simulations · ' + period + ' months'}
           value={money(
             Math.round(series.reduce((s, r) => s + r.Revenue, 0) * 100),
           )}

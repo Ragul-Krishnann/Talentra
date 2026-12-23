@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
-from flask_login import current_user, login_user, logout_user
+from flask_login import current_user
+from services.billing_sessions import sign_in, sign_out
 
 from services import auth_service
 from utils.auth import User, audit, roles_required
@@ -20,7 +21,7 @@ def _session_payload(user):
 def register():
     user_id = auth_service.register(request.get_json(silent=True))
     row = auth_service.get_user_with_name(user_id)
-    login_user(User(row["id"], row["email"], row["role"], row["name"]))
+    sign_in(User(row["id"], row["email"], row["role"], row["name"]))
     return jsonify(success=True, message="Account created.", user=_session_payload(current_user)), 201
 
 
@@ -31,7 +32,7 @@ def login():
         raise ApiError("Invalid request.", 400)
     user_id = auth_service.authenticate(data.get("email"), data.get("password"), request.remote_addr)
     row = auth_service.get_user_with_name(user_id)
-    login_user(User(row["id"], row["email"], row["role"], row["name"]))
+    sign_in(User(row["id"], row["email"], row["role"], row["name"]))
     audit("LOGIN", "app_user", user_id, user_id=user_id)
     return jsonify(success=True, message="Signed in.", user=_session_payload(current_user))
 
@@ -47,5 +48,5 @@ def me():
 def logout():
     if current_user.is_authenticated:
         audit("LOGOUT", "app_user", current_user.id)
-        logout_user()
+        sign_out()
     return jsonify(success=True, message="Signed out.")

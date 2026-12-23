@@ -1,5 +1,7 @@
 # Ragul’s integration checklist
 
+For the connected branch, follow [the backend setup](BILLING_BACKEND.md) first. The instructions below describe the earlier frontend-only branch.
+
 ## Bring in the branch
 
 1. Use a clean checkout. Run `git status --short --branch` and preserve local changes. Use a separate clone if necessary. Run `git fetch origin main`. The original base is 83924fd.

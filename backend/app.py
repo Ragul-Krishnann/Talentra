@@ -64,10 +64,14 @@ def create_app():
     )
 
     login_manager = LoginManager(app)
+    from services.billing_sessions import valid, set_device_cookie
+    app.after_request(set_device_cookie)
 
     @login_manager.user_loader
     def load_user(user_id):
         try:
+            if not valid(int(user_id)):
+                return None
             row = get_user_with_name(int(user_id))
         except Exception:
             return None
@@ -96,6 +100,7 @@ def create_app():
     from routes.admin import admin_bp
     from routes.database_explorer import database_explorer_bp
     from routes.auth import auth_bp
+    from routes.billing import billing_bp
     from routes.candidate import candidate_bp
     from routes.employer import employer_bp
     from routes.notifications import notifications_bp
@@ -104,6 +109,7 @@ def create_app():
 
     for bp in (
         auth_bp,
+        billing_bp,
         public_bp,
         candidate_bp,
         employer_bp,
@@ -121,6 +127,13 @@ def create_app():
     # --------------------------------------------------
     # GOOGLE AUTH MIGRATION
     # --------------------------------------------------
+
+    @app.cli.command("install-billing")
+    def install_billing():
+        from pathlib import Path
+        with db.transaction() as cur:
+            cur.execute((Path(app.root_path) / "migrations/billing.sql").read_text(encoding="utf-8"))
+        print("Billing migration complete.")
 
     @app.cli.command("install-google")
     def install_google():

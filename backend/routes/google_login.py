@@ -4,7 +4,8 @@ import secrets
 import time
 
 from flask import Blueprint, request, session
-from flask_login import current_user, login_user
+from flask_login import current_user
+from services.billing_sessions import sign_in
 from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
@@ -78,7 +79,6 @@ def google_login():
     row = auth_service.get_user_with_name(uid)
     if not row:
         raise ApiError("This account is inactive.", 403)
-    session.clear()
-    login_user(User(row["id"],row["email"],row["role"],row["name"]))
+    sign_in(User(row["id"],row["email"],row["role"],row["name"]))
     audit("GOOGLE_LOGIN","app_user",uid,user_id=uid)
     return {"step":"done","role":row["role"]}

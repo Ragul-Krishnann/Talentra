@@ -1,5 +1,9 @@
 # Billing frontend
 
+For the PostgreSQL implementation, start with [the connected demo guide](BILLING_BACKEND.md). The notes below cover the original independent frontend delivery.
+
+## Original preview
+
 All pages live under `frontend/src/pages/billing/`. The regular app uses the existing ProtectedRoute, DashboardLayout and menu. Its adapter deliberately returns null until authorised Flask data is available. No mock ledger, payment gateway, credential prompt, database connection or session mutation ships with the branch.
 
 ## Navigation

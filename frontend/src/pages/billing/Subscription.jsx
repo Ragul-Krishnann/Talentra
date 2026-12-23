@@ -5,11 +5,11 @@ import { Meter, Records, Status } from './Shared'
 import { cycles, date, money } from './service'
 export default function Subscription({ data, open }) {
   const { subscription: s, plans, history } = data
-  const [cycle, set] = useState(s.cycle)
-  const current = plans.find((p) => p.id === s.plan)
-  const active = s.status === 'Active'
+  const [cycle, set] = useState(s?.cycle || cycles[0])
+  const current = plans.find((p) => p.id === s?.plan)
+  const active = s?.status === 'Active'
   const remaining = Math.ceil(
-    (Date.parse(s.until) - Date.parse(data.asOf)) / 86400000,
+    (Date.parse(s?.until) - Date.parse(data.asOf)) / 86400000,
   )
   const choose = (p, period, label) =>
     open({
@@ -22,13 +22,13 @@ export default function Subscription({ data, open }) {
         period +
         ' billing · ' +
         p.name +
-        (p.limits['Team seats'] < s.usage['Team seats']
-          ? ' · Switching to this plan will release all non-owner seats in the demo.'
+        (p.limits['Team seats'] < (s?.usage['Team seats'] || 0)
+          ? ' · Release extra seats before downgrading.'
           : ''),
     })
   return (
     <>
-      <Card className="grid gap-6 p-6 xl:grid-cols-2">
+      {current ? <Card className="grid gap-6 p-6 xl:grid-cols-2">
         <div>
           <div className="flex items-center gap-3">
             <span className="rounded-xl bg-brand-50 p-3 text-brand-600">
@@ -90,7 +90,9 @@ export default function Subscription({ data, open }) {
             <Meter key={k} label={k} used={v} max={current.limits[k]} />
           ))}
         </div>
-      </Card>
+      </Card> : <Card className="p-6">
+        {plans.some(p => p.enabled) ? 'Choose your first plan to activate a team licence.' : 'No plans published yet. Ask an administrator to add one.'}
+      </Card>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Compare plans</h2>
         <div className="flex rounded-full bg-white p-1 shadow-card">
@@ -111,8 +113,8 @@ export default function Subscription({ data, open }) {
         {plans
           .filter((p) => p.enabled || p === current)
           .map((p) => {
-            const same = p === current && cycle === s.cycle && active
-            const label =
+            const same = current && p === current && cycle === s.cycle && active
+            const label = !current ? 'Subscribe' :
               p === current
                 ? active
                   ? 'Change cycle'
@@ -153,7 +155,7 @@ export default function Subscription({ data, open }) {
                   ))}
                 </ul>
                 <Button
-                  variant={p.rank > current.rank ? 'primary' : 'outline'}
+                  variant={!current || p.rank > current.rank ? 'primary' : 'outline'}
                   disabled={same || !p.enabled}
                   onClick={() => choose(p, cycle, label)}
                 >

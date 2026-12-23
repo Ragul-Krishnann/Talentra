@@ -130,7 +130,7 @@ function Content({ Page, scope, service }) {
         cycle,
         amount,
         ...fields,
-      })
+      }, action.requestKey)
       set(result.data)
       notify(result.message)
       open(null)
@@ -152,7 +152,7 @@ function Content({ Page, scope, service }) {
         open={(a) => {
           warn('')
           notify('')
-          open(a)
+          open({ ...a, requestKey: crypto.randomUUID() })
         }}
       />
       {action && (

@@ -1,4 +1,8 @@
-# Proposed Flask contract for Nishanth
+# Billing API contract
+
+The backend branch implements the snapshot and action routes. See [local setup and differences](BILLING_BACKEND.md) for activation, access checks and simulation limits. The original proposal below describes the frontend baseline.
+
+## Original frontend proposal
 
 ## Current boundary
 

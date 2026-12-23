@@ -10,6 +10,8 @@ def _bool(name, default=False):
 
 
 class Config:
+    BILLING_ENABLED = _bool("BILLING_ENABLED")
+    BILLING_SIMULATION = _bool("BILLING_SIMULATION")
     SECRET_KEY = os.getenv("SECRET_KEY", "")
     DB_HOST = os.getenv("DB_HOST", "localhost")
     DB_PORT = os.getenv("DB_PORT", "5432")

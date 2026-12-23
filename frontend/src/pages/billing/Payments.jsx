@@ -14,7 +14,7 @@ export default function Payments({ data, open }) {
         columns={{
           Reference: (r) => r.id,
           Date: (r) => time(r.at),
-          Description: (r) => r.name,
+          Description: (r) => r.simulated ? r.name + ' · Simulated' : r.name,
           Amount: (r) => money(r.amount),
           Status: (r) => <Status value={r.status} />,
           Actions: (r) => (
