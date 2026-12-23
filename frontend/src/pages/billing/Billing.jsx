@@ -14,17 +14,19 @@ import './billing.css'
 import Wallet from './Wallet'
 import Payments from './Payments'
 import Licences from './Licences'
+import Devices from './Devices'
 const pages = {
+  devices: ['Devices', Devices],
   licences: ['Licences', Licences],
   payments: ['Payments', Payments],
   wallet: ['Wallet', Wallet],
   subscription: ['Subscription', Subscription],
 }
 const sections = {
-  employer: ['subscription', 'payments', 'licences'],
-  candidate: ['wallet', 'payments'],
-  recruiter: [],
-  admin: [],
+  employer: ['subscription', 'payments', 'licences', 'devices'],
+  candidate: ['wallet', 'payments', 'devices'],
+  recruiter: ['devices'],
+  admin: ['devices'],
 }
 export default function Billing({ scope, service = billingService }) {
   const links = sections[scope]
