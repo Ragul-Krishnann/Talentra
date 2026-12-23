@@ -16,7 +16,9 @@ import Payments from './Payments'
 import Licences from './Licences'
 import Devices from './Devices'
 import Downloads from './Downloads'
+import Finance from './Finance'
 const pages = {
+  finance: ['Finance', Finance],
   downloads: ['Downloads', Downloads],
   devices: ['Devices', Devices],
   licences: ['Licences', Licences],
@@ -25,10 +27,10 @@ const pages = {
   subscription: ['Subscription', Subscription],
 }
 const sections = {
-  employer: ['subscription', 'payments', 'licences', 'devices', 'downloads'],
+  employer: ['subscription', 'payments', 'licences', 'downloads', 'devices'],
   candidate: ['wallet', 'payments', 'devices'],
-  recruiter: ['devices', 'downloads'],
-  admin: ['devices'],
+  recruiter: ['downloads', 'devices'],
+  admin: ['finance', 'devices'],
 }
 export default function Billing({ scope, service = billingService }) {
   const links = sections[scope]
