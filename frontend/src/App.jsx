@@ -1,16 +1,27 @@
+
 import { useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
+
 import ProtectedRoute from './layouts/ProtectedRoute'
 import DashboardLayout from './layouts/DashboardLayout'
 import PublicLayout from './layouts/PublicLayout'
+
 import Messages from './pages/Messages'
+
 import Home from './pages/public/Home'
 import Spotlight from './pages/public/Spotlight'
 import { JobsPage, PublicJobDetail } from './pages/public/Jobs'
 import { Login, NotFound, Register } from './pages/public/Auth'
 
 import CandidateOverview from './pages/candidate/Overview'
-import CandidateJobs, { CandidateJobDetail } from './pages/candidate/Jobs'
+import CandidateJobs, {
+  CandidateJobDetail,
+} from './pages/candidate/Jobs'
 import CandidateApplications from './pages/candidate/Applications'
 import CandidateProfile from './pages/candidate/Profile'
 
@@ -21,10 +32,14 @@ import EmployerJobForm from './pages/employer/JobForm'
 import EmployerApplicants from './pages/employer/Applicants'
 
 import RecruiterOverview from './pages/recruiter/Overview'
-import RecruiterCandidates, { RecruiterCandidateDetail } from './pages/recruiter/Candidates'
+import RecruiterCandidates, {
+  RecruiterCandidateDetail,
+} from './pages/recruiter/Candidates'
 import RecruiterJobs from './pages/recruiter/Jobs'
 import RecruiterSourcing from './pages/recruiter/Sourcing'
-import RecruiterOpenJobs, { RecruiterOpenJobDetail } from './pages/recruiter/OpenJobs'
+import RecruiterOpenJobs, {
+  RecruiterOpenJobDetail,
+} from './pages/recruiter/OpenJobs'
 
 import AdminOverview from './pages/admin/Overview'
 import AdminUsers from './pages/admin/Users'
@@ -32,13 +47,23 @@ import AdminEmployers from './pages/admin/Employers'
 import AdminJobs from './pages/admin/Jobs'
 import AdminRecruiters from './pages/admin/Recruiters'
 import AdminLogs from './pages/admin/Logs'
+import DatabaseExplorer from './pages/admin/DatabaseExplorer'
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation()
+
   useEffect(() => {
-    if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 50)
-    else window.scrollTo(0, 0)
+    if (hash) {
+      setTimeout(() => {
+        document
+          .getElementById(hash.slice(1))
+          ?.scrollIntoView({ behavior: 'smooth' })
+      }, 50)
+    } else {
+      window.scrollTo(0, 0)
+    }
   }, [pathname, hash])
+
   return null
 }
 
@@ -46,16 +71,20 @@ export default function App() {
   return (
     <>
       <ScrollToHash />
+
       <Routes>
+        {/* Public pages */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/spotlight" element={<Spotlight />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<PublicJobDetail />} />
         </Route>
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
+        {/* Candidate dashboard */}
         <Route element={<ProtectedRoute roles={['candidate']} />}>
           <Route path="/candidate" element={<DashboardLayout />}>
             <Route index element={<CandidateOverview />} />
@@ -69,6 +98,7 @@ export default function App() {
           </Route>
         </Route>
 
+        {/* Employer dashboard */}
         <Route element={<ProtectedRoute roles={['employer']} />}>
           <Route path="/employer" element={<DashboardLayout />}>
             <Route index element={<EmployerOverview />} />
@@ -83,6 +113,7 @@ export default function App() {
           </Route>
         </Route>
 
+        {/* Recruiter dashboard */}
         <Route element={<ProtectedRoute roles={['recruiter']} />}>
           <Route path="/recruiter" element={<DashboardLayout />}>
             <Route index element={<RecruiterOverview />} />
@@ -90,15 +121,26 @@ export default function App() {
             <Route path="messages/:peer?" element={<Messages />} />
             <Route path="cards" element={<RecruiterCandidates />} />
             <Route path="candidates" element={<RecruiterCandidates />} />
-            <Route path="candidates/:id" element={<RecruiterCandidateDetail />} />
+            <Route
+              path="candidates/:id"
+              element={<RecruiterCandidateDetail />}
+            />
             <Route path="jobs" element={<RecruiterJobs />} />
             <Route path="sourcing" element={<RecruiterSourcing />} />
             <Route path="open-jobs" element={<RecruiterOpenJobs />} />
-            <Route path="open-jobs/:id" element={<RecruiterOpenJobDetail />} />
+            <Route
+              path="open-jobs/:id"
+              element={<RecruiterOpenJobDetail />}
+            />
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute roles={['admin', 'super_admin']} />}>
+        {/* Admin and Super Admin dashboard */}
+        <Route
+          element={
+            <ProtectedRoute roles={['admin', 'super_admin']} />
+          }
+        >
           <Route path="/admin" element={<DashboardLayout />}>
             <Route index element={<AdminOverview />} />
             <Route path="spotlight" element={<Spotlight embedded />} />
@@ -108,10 +150,20 @@ export default function App() {
             <Route path="jobs" element={<AdminJobs />} />
             <Route path="recruiters" element={<AdminRecruiters />} />
             <Route path="logs" element={<AdminLogs />} />
+
+            {/* Database Explorer */}
+            <Route
+              path="database"
+              element={<DatabaseExplorer />}
+            />
           </Route>
         </Route>
 
-        <Route path="/super_admin/*" element={<Navigate to="/admin" replace />} />
+        <Route
+          path="/super_admin/*"
+          element={<Navigate to="/admin" replace />}
+        />
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
