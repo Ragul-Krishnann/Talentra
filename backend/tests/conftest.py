@@ -30,6 +30,9 @@ def _cleanup():
     pat = "%" + DOMAIN
     with db.transaction() as cur:
         cur.execute("CREATE TEMP TABLE _u ON COMMIT DROP AS SELECT id FROM app_user WHERE email LIKE %s", (pat,))
+        if os.getenv("BILLING_ENABLED") == "1":
+            cur.execute("DELETE FROM user_session WHERE user_id IN (SELECT id FROM _u)")
+            cur.execute("DELETE FROM user_device WHERE user_id IN (SELECT id FROM _u)")
         for sql in (
             "DELETE FROM sourced_candidate WHERE sourcing_request_id IN (SELECT id FROM sourcing_request WHERE recruiter_id IN (SELECT id FROM recruiter WHERE user_id IN (SELECT id FROM _u)))",
             "DELETE FROM sourcing_request WHERE recruiter_id IN (SELECT id FROM recruiter WHERE user_id IN (SELECT id FROM _u))",

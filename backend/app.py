@@ -8,17 +8,18 @@ from datetime import date, datetime
 from flask import Flask, jsonify, request
 from flask.json.provider import DefaultJSONProvider
 from flask_cors import CORS
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user, logout_user
 
 import db
 from config import Config
 from services.auth_service import get_user_with_name
+from services.session_service import validate_login_session
 from utils.auth import User, log_error
 from utils.errors import ApiError
 
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 
 log = logging.getLogger("talentra")
@@ -60,7 +61,7 @@ def create_app():
     CORS(
         app,
         supports_credentials=True,
-        origins=Config.CORS_ORIGINS
+        origins=Config.CORS_ORIGINS,
     )
 
     login_manager = LoginManager(app)
@@ -70,6 +71,7 @@ def create_app():
         try:
             row = get_user_with_name(int(user_id))
         except Exception:
+            log.exception("Unable to load user %s", user_id)
             return None
 
         return (
@@ -81,7 +83,7 @@ def create_app():
     def unauthorized():
         return jsonify(
             success=False,
-            message="Please sign in to continue."
+            message="Please sign in to continue.",
         ), 401
 
     # --------------------------------------------------
@@ -96,6 +98,7 @@ def create_app():
     from routes.admin import admin_bp
     from routes.database_explorer import database_explorer_bp
     from routes.auth import auth_bp
+    from routes.billing import billing_bp
     from routes.candidate import candidate_bp
     from routes.employer import employer_bp
     from routes.notifications import notifications_bp
@@ -104,6 +107,7 @@ def create_app():
 
     for bp in (
         auth_bp,
+        billing_bp,
         public_bp,
         candidate_bp,
         employer_bp,
@@ -114,13 +118,25 @@ def create_app():
         spotlight_bp,
         interactions_bp,
         messaging_bp,
-        google_bp
+        google_bp,
     ):
         app.register_blueprint(bp)
 
     # --------------------------------------------------
-    # GOOGLE AUTH MIGRATION
+    # DATABASE MIGRATIONS
     # --------------------------------------------------
+
+    @app.cli.command("install-billing")
+    def install_billing():
+        from pathlib import Path
+
+        with db.transaction() as cur:
+            cur.execute(
+                (Path(app.root_path) / "migrations/billing.sql")
+                .read_text(encoding="utf-8")
+            )
+
+        print("Billing migration complete.")
 
     @app.cli.command("install-google")
     def install_google():
@@ -132,10 +148,6 @@ def create_app():
         )
 
         print("Google identity table ready.")
-
-    # --------------------------------------------------
-    # SPOTLIGHT MIGRATION
-    # --------------------------------------------------
 
     @app.cli.command("install-spotlight")
     def install_spotlight():
@@ -164,16 +176,68 @@ def create_app():
             request.max_content_length = 51 * 1024 * 1024
             return
 
-        # Cheap CSRF defence on top of SameSite cookies:
-        # browsers cannot send cross-site application/json requests
-        # without a CORS preflight, which we restrict by origin.
-
-        if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.content_length:
+        # Cheap CSRF defence on top of SameSite cookies.
+        if (
+            request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and request.content_length
+        ):
             if not request.is_json:
                 return jsonify(
                     success=False,
-                    message="Content-Type must be application/json."
+                    message="Content-Type must be application/json.",
                 ), 415
+
+    # --------------------------------------------------
+    # DATABASE SESSION VALIDATION
+    # --------------------------------------------------
+
+    @app.before_request
+    def validate_active_session():
+        """
+        Ensure every authenticated request has a valid database session.
+        """
+
+        if not current_user.is_authenticated:
+            return None
+
+        try:
+            valid = validate_login_session(current_user.id)
+
+        except Exception:
+            log.exception(
+                "Unable to validate login session for user %s",
+                current_user.id,
+            )
+
+            return jsonify(
+                success=False,
+                authenticated=False,
+                message="Unable to verify your session. Please try again.",
+            ), 503
+
+        if valid:
+            return None
+
+        logout_user()
+
+        public_auth_endpoints = {
+            "auth.login",
+            "auth.register",
+            "google_login.start",
+            "google_login.google_login",
+        }
+
+        if request.endpoint in public_auth_endpoints:
+            return None
+
+        return jsonify(
+            success=False,
+            authenticated=False,
+            message=(
+                "Your session has expired or is no longer valid. "
+                "Please sign in again."
+            ),
+        ), 401
 
     # --------------------------------------------------
     # SECURITY HEADERS
@@ -198,7 +262,7 @@ def create_app():
     def home():
         return jsonify(
             message="Talentra API",
-            status="running"
+            status="running",
         )
 
     @app.get("/api/health")
@@ -210,7 +274,7 @@ def create_app():
                 success=True,
                 status="ok",
                 database="connected",
-                version=version.split(",")[0]
+                version=version.split(",")[0],
             )
 
         except Exception:
@@ -219,7 +283,7 @@ def create_app():
             return jsonify(
                 success=False,
                 status="error",
-                database="unavailable"
+                database="unavailable",
             ), 503
 
     # --------------------------------------------------
@@ -230,7 +294,7 @@ def create_app():
     def api_error(e):
         body = {
             "success": False,
-            "message": e.message
+            "message": e.message,
         }
 
         if e.errors:
@@ -242,33 +306,33 @@ def create_app():
     def not_found(_):
         return jsonify(
             success=False,
-            message="Resource not found."
+            message="Resource not found.",
         ), 404
 
     @app.errorhandler(405)
     def not_allowed(_):
         return jsonify(
             success=False,
-            message="Method not allowed."
+            message="Method not allowed.",
         ), 405
 
     @app.errorhandler(413)
     def too_large(_):
         return jsonify(
             success=False,
-            message="Request is too large."
+            message="Request is too large.",
         ), 413
 
     @app.errorhandler(db.IntegrityError)
     def integrity(e):
         log.warning(
             "Integrity error: %s",
-            getattr(e, "pgerror", e)
+            getattr(e, "pgerror", e),
         )
 
         return jsonify(
             success=False,
-            message="That change conflicts with existing data or database rules."
+            message="That change conflicts with existing data or database rules.",
         ), 409
 
     @app.errorhandler(Exception)
@@ -278,24 +342,24 @@ def create_app():
         if isinstance(e, HTTPException):
             return jsonify(
                 success=False,
-                message=e.description
+                message=e.description,
             ), e.code
 
         log.exception(
             "Unhandled error on %s %s",
             request.method,
-            request.path
+            request.path,
         )
 
         log_error(
             f"{type(e).__name__}: {e}",
             code="500",
-            source=request.path
+            source=request.path,
         )
 
         return jsonify(
             success=False,
-            message="Something went wrong on our side. Please try again."
+            message="Something went wrong on our side. Please try again.",
         ), 500
 
     return app
@@ -308,5 +372,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=Config.DEBUG
+        debug=Config.DEBUG,
     )

@@ -1,4 +1,5 @@
 import db
+from config import Config
 from services.candidate_service import _attach_details
 from services.employer_service import set_application_status
 from utils.auth import audit
@@ -58,7 +59,7 @@ def dashboard(user_id):
 def search_candidates(user_id, args):
     recruiter_for(user_id)
     page, size, offset = parse_page(args, 12, 50)
-    where, params = ["TRUE"], []
+    where, params = ["NOT EXISTS (SELECT FROM candidate_block b WHERE b.candidate_id=c.id AND b.blocked_user_id=%s)"], [user_id]
     q = (args.get("q") or "").strip()
     if q:
         where.append("CONCAT_WS(' ', c.first_name, c.last_name) ILIKE %s")
@@ -74,13 +75,15 @@ def search_candidates(user_id, args):
         params += [skills, len(skills)]
     w = " AND ".join(where)
     total = db.fetch_value(f"SELECT COUNT(*) FROM candidate c WHERE {w}", params)
+    boost = """EXISTS (SELECT 1 FROM candidate_activity ca WHERE ca.candidate_id=c.id
+               AND ca.activity_type='profile_boost' AND ca.created_at>now()-interval '24 hours') DESC,""" if Config.BILLING_ENABLED else ""
     rows = db.fetch_all(
         f"""SELECT c.id, c.first_name, c.last_name, c.location, LEFT(c.summary, 180) AS summary,
                    COALESCE((SELECT json_agg(json_build_object('name', s.skill_name, 'level', cs.proficiency_level)
                                              ORDER BY cs.years_of_experience DESC NULLS LAST)
                              FROM candidate_skill cs JOIN skill s ON s.id = cs.skill_id WHERE cs.candidate_id = c.id),
                             '[]'::json) AS skills
-            FROM candidate c WHERE {w} ORDER BY c.first_name, c.last_name, c.id LIMIT %s OFFSET %s""",
+            FROM candidate c WHERE {w} ORDER BY {boost} c.first_name, c.last_name, c.id LIMIT %s OFFSET %s""",
         params + [size, offset])
     return paginated(rows, total, page, size, key="candidates")
 
@@ -89,7 +92,9 @@ def candidate_detail(user_id, candidate_id):
     recruiter_for(user_id)
     p = db.fetch_one(
         """SELECT c.id, c.first_name, c.last_name, c.phone, c.summary, c.location, u.email
-           FROM candidate c JOIN app_user u ON u.id = c.user_id WHERE c.id = %s""", (candidate_id,))
+           FROM candidate c JOIN app_user u ON u.id = c.user_id WHERE c.id = %s
+           AND NOT EXISTS (SELECT FROM candidate_block WHERE candidate_id=c.id AND blocked_user_id=%s)""",
+        (candidate_id, user_id))
     if not p:
         raise NotFound("Candidate not found.")
     db.execute("INSERT INTO profile_view (candidate_id, viewer_user_id) VALUES (%s,%s)", (candidate_id, user_id))
