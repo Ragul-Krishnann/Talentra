@@ -11,10 +11,14 @@ import { billingService, money } from './service'
 import { Dialog } from './Shared'
 import Subscription from './Subscription'
 import './billing.css'
-const pages = { subscription: ['Subscription', Subscription] }
+import Wallet from './Wallet'
+const pages = {
+  wallet: ['Wallet', Wallet],
+  subscription: ['Subscription', Subscription],
+}
 const sections = {
   employer: ['subscription'],
-  candidate: [],
+  candidate: ['wallet'],
   recruiter: [],
   admin: [],
 }
